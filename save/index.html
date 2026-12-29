@@ -8,7 +8,7 @@ h1{margin:0;font-size:32px}h1 i{display:inline-block;width:26px;height:26px;marg
 <script>
 // Nemo 창이 건넨 한글 파일을 원래 이름 그대로 이 컴퓨터에 저장한다. 받은 것은 어디에도 보내거나 남기지 않는다
 (() => {
-  const say = t => document.querySelector('#say').textContent = t, go = document.querySelector('#go'), from = o => /^https:\/\/[0-9a-f-]{36}\.[a-z.]+$/.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o); let got;
+  const say = t => document.querySelector('#say').textContent = t, go = document.querySelector('#go'), from = o => /^https:\/\/[0-9a-f-]{36}\.frame\.claudeusercontent\.com$/.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o); let got;
   if (!opener) return say('Nemo에서 다운로드를 눌러 주세요');
   const save = () => { const a = document.createElement('a'); a.href = got.url; a.download = got.name; document.body.append(a); a.click(); a.remove(); opener?.postMessage({ nemo: 'saved' }, got.at); say('다운로드했습니다'); go.hidden = false; setTimeout(() => window.close(), 2500); };
   addEventListener('message', e => {
