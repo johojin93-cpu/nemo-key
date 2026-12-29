@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>Nemo 락키</title>
+<title>Nemo 로그인</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <style>
-:root { --ground: #e7e4df; --panel: #fff; --ink: #1b1a18; --soft: #6b655d; --line: #d4cfc7; --brick: #c8371e; --brickink: #fff; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --ground: #171513; --panel: #23201d; --ink: #efebe4; --soft: #aaa297; --line: #3b362f; --brick: #e0563b; color-scheme: dark; } }
+:root { --ground: #f0eee6; --panel: #faf9f5; --ink: #1c1a17; --soft: #5c564d; --line: #dbd6c9; --edge: #aaa294; --brick: #bc5937; --btn: #bc5937; --tint: #f6e9e2; --brickink: #fff; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --ground: #171513; --panel: #23201d; --ink: #efebe4; --soft: #b5aca1; --line: #3a352e; --edge: #6b6359; --brick: #d97757; --btn: #c4603e; --tint: #35241d; color-scheme: dark; } }
 * { box-sizing: border-box; } html, body { height: 100%; margin: 0; } [hidden] { display: none !important; }
 body { display: grid; place-content: center; grid-template-columns: min(410px, calc(100vw - 32px)); gap: 18px; padding-bottom: 5vh; background: var(--ground); color: var(--ink); font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-weight: 700; text-align: center; }
 h1 { margin: 0 0 22px; font-size: 38px; line-height: 1; letter-spacing: -.02em; } h1 i { display: inline-block; width: 30px; height: 30px; margin-right: 13px; border: 6px solid var(--brick); vertical-align: -3px; }
@@ -17,14 +17,13 @@ p { margin: 0; line-height: 1.45; word-break: keep-all; text-wrap: balance; } #s
 #key { padding: 20px 8px; border: 2px solid var(--soft); border-radius: 12px; background: var(--panel); font: 700 32px/1.5 Consolas, ui-monospace, monospace; text-wrap: balance; user-select: all; cursor: text; }
 #key::selection { background: var(--ink); color: var(--panel); }
 #left { color: var(--brick); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
-button { height: 68px; border: 0; border-radius: 12px; background: var(--brick); color: var(--brickink); font-family: inherit; font-size: 23px; font-weight: 700; line-height: 1; cursor: pointer; } button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.num { display: inline-grid; place-content: center; width: 29px; height: 29px; margin-right: 1px; border: 2.5px solid; border-radius: 50%; font-size: 0; font-style: normal; vertical-align: 1px; } .num::before { content: "1"; font-size: 18px; line-height: 1; }
+button { height: 68px; border: 0; border-radius: 12px; background: var(--btn); color: var(--brickink); font-family: inherit; font-size: 23px; font-weight: 700; line-height: 1; cursor: pointer; } button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 </style>
 </head>
 <body>
 <h1><i></i>Nemo</h1>
 <div id="spin"></div>
-<p id="say" role="status">확인 중</p>
+<p id="say" role="status">로그인 중</p>
 <p id="tip"></p>
 <div id="key" hidden aria-label="락키"></div>
 <p id="left" hidden></p>
@@ -34,21 +33,21 @@ button { height: 68px; border: 0; border-radius: 12px; background: var(--brick);
 // 돌려줄 창이 없거나(새 탭) 답이 없으면 그때만 락키와 「복사하기」를 보인다
 const DESK = 'https://script.google.com/macros/s/AKfycbyrGPFd8AwG8vAOhnX_OAf8P0irwNjAAzk53rP5Yz_apQdemzdwgNV3kTMQBXTF_xUG/exec', LAST = 3 * 6e4, ZERO = Date.UTC(2026, 11, 1) - 9 * 36e5, ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', $ = s => document.querySelector(s);
 const SAY = {   // 막힌 까닭 한 줄, 하실 일이 있으면 한 줄 더
-  none: ['Nemo 창에서 ①을 눌러 주세요', ''],
+  none: ['Nemo 창에서 「로그인하기」를 눌러 주세요', ''],
   form: ['성함이나 번호가 잘못 적혔습니다', 'Nemo 창에서 고쳐 적어 주세요'],
   name: ['성함이나 번호가 맞지 않습니다', '맞게 적으셨으면 만든 분께 말씀해 주세요'],
   stop: ['여러 번 맞지 않아 잠시 멈췄습니다', '한 시간 뒤에 다시 눌러 주세요'],
   more: ['이미 다른 계정에서 쓰고 있습니다', '만든 분께 말씀해 주세요'],
   full: ['이미 다른 계정에서 쓰고 있습니다', '만든 분께 말씀해 주세요'],
-  taken: ['다른 성함으로 이미 받으셨습니다', '처음 적으신 성함과 번호로 눌러 주세요'],
+  taken: ['다른 성함으로 이미 로그인하셨습니다', '처음 적으신 성함과 번호로 눌러 주세요'],
   time: ['컴퓨터의 시계가 맞지 않습니다', '시계를 맞춘 뒤 창을 새로 열어 주세요'],
-  empty: ['지금은 내드릴 락키가 없습니다', '만든 분께 말씀해 주세요'],
-  busy: ['지금 다른 분이 받고 있습니다', '잠시 뒤에 다시 눌러 주세요'],
-  late: ['발급 창구에 닿지 못했습니다', '인터넷을 확인하고 다시 눌러 주세요'],
-  end: ['3분이 지났습니다', 'Nemo 창에서 ①을 다시 눌러 주세요']
+  empty: ['지금은 로그인할 수 없습니다', '만든 분께 말씀해 주세요'],
+  busy: ['지금 다른 분이 로그인하고 있습니다', '잠시 뒤에 다시 눌러 주세요'],
+  late: ['로그인 서버에 닿지 못했습니다', '인터넷을 확인하고 다시 눌러 주세요'],
+  end: ['3분이 지났습니다', 'Nemo 창에서 「로그인하기」를 다시 눌러 주세요']
 };
 let Q = null, w = 0, turn = 0, gave = 0, heard = null;
-const write = (s, t) => $(s).replaceChildren(...t.split(/(①)/).filter(Boolean).map(x => x === '①' ? Object.assign(document.createElement('i'), { className: 'num', textContent: x }) : x)), clear = () => { clearInterval(w); for (const s of ['#spin', '#key', '#left', '#copy']) $(s).hidden = true; write('#say', ''); write('#tip', ''); };
+const write = (s, t) => { $(s).textContent = t; }, clear = () => { clearInterval(w); for (const s of ['#spin', '#key', '#left', '#copy']) $(s).hidden = true; write('#say', ''); write('#tip', ''); };
 const tell = m => { const o = window.opener; if (!o || !Q?.o) return false; try { o.postMessage(m, /^https?:\/\//.test(Q.o) ? Q.o : '*'); return true; } catch (e) { return false; } };   // 나를 연 Nemo 창에 돌려준다
 const bye = f => { try { sessionStorage.removeItem('q'); } catch (e) { /* 담지 못한 브라우저 */ } window.close(); setTimeout(f, 400); };   // 닫히지 않는 창이면 f가 돈다
 addEventListener('message', e => { if (e.source === window.opener && e.data?.nemo === 'got') heard?.(true); }); addEventListener('pagehide', () => { if (!gave) tell({ nemo: 'no' }); });
@@ -61,12 +60,12 @@ function open_() {   // 창이 떠 있는 채로 Nemo 창에서 다시 누르면
 }
 const until = () => { const m = Math.floor((Date.now() - ZERO) / 6e4), age = (m - [...String(Q.t)].reduce((n, c) => n * 32 + ABC.indexOf(c), 0) % 1048576 + 1048576) % 1048576, end = Date.now() + LAST; return age <= 60 ? Math.min(end, (m - age + 5) * 6e4 + ZERO) : end; };   // 누른 지 오래됐으면 락키가 살아 있는 데까지만 센다
 async function go() {
-  const me = ++turn; gave = 0; clear(); $('#spin').hidden = false; write('#say', '확인 중');
+  const me = ++turn; gave = 0; clear(); $('#spin').hidden = false; write('#say', '로그인 중');
   let r; const stop = new AbortController(), t = setTimeout(() => stop.abort(), 40000); try { const a = await fetch(DESK, { method: 'POST', body: JSON.stringify(Q), credentials: 'omit', redirect: 'follow', signal: stop.signal }); r = await a.json(); } catch (e) { console.warn(e); r = { no: 'late' }; } clearTimeout(t);
   if (me !== turn) return; if (!r.ok) return show(r.no); gave = 1; const ack = new Promise(ok => { heard = ok; setTimeout(ok, 1200, false); });
-  if (tell({ nemo: 'key', key: r.key }) && await ack) return bye(() => { clear(); write('#say', '락키를 넣었습니다'); write('#tip', '이 탭을 닫아 주세요'); }); if (me !== turn) return;
+  if (tell({ nemo: 'key', key: r.key }) && await ack) return bye(() => { clear(); write('#say', '로그인했습니다'); write('#tip', '이 탭을 닫아 주세요'); }); if (me !== turn) return;
   clear(); const end = until(), k = $('#key'), pick = () => { const s = getSelection(); s.removeAllRanges(); const g = document.createRange(); g.selectNodeContents(k); s.addRange(g); };
-  k.textContent = r.key; k.hidden = false; k.onclick = pick; $('#left').hidden = false;
+  write('#say', '이 락키를 Nemo 창에 넣어 주세요'); k.textContent = r.key; k.hidden = false; k.onclick = pick; $('#left').hidden = false;
   button('복사하기', async () => {
     let ok = false; try { await navigator.clipboard.writeText(r.key); ok = true; } catch (e) { pick(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } }
     if (!ok) { pick(); return write('#tip', 'Ctrl+C를 눌러 주세요'); } write('#tip', ''); bye(() => { $('#copy').textContent = '복사했습니다'; });
