@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Nemo 다운로드</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="../app/192.png">
+<style>
+:root{--ground:#171513;--ink:#f3eee6;--line:#3b362f;--clay:#d97757;color-scheme:dark}@media(prefers-color-scheme:light){:root{--ground:#f0eee6;--ink:#1b1a18;--line:#dad5c8;color-scheme:light}}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}body{display:grid;place-content:center;justify-items:center;gap:20px;background:var(--ground);color:var(--ink);font:700 22px/1.4 'IBM Plex Sans KR','Malgun Gothic',sans-serif;text-align:center}
+h1{margin:0;font-size:32px}h1 i{display:inline-block;width:26px;height:26px;margin-right:12px;border:5px solid var(--clay);vertical-align:-3px}p{margin:0;max-width:340px;word-break:keep-all}button{height:56px;padding:0 34px;border:0;border-radius:12px;background:#c4603e;color:#fff;font:inherit;cursor:pointer}
+</style></head><body><h1><i></i>Nemo</h1><p id="say" role="status">다운로드 중</p><button type="button" id="go" hidden>다운로드</button>
+<script>
+// Nemo 창이 건넨 한글 파일을 원래 이름 그대로 이 컴퓨터에 저장한다. 받은 것은 어디에도 보내거나 남기지 않는다
+(() => {
+  const say = t => document.querySelector('#say').textContent = t, go = document.querySelector('#go'), from = o => /^https:\/\/[0-9a-f-]{36}\.[a-z.]+$/.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o); let got;
+  if (!opener) return say('Nemo에서 다운로드를 눌러 주세요');
+  const save = () => { const a = document.createElement('a'); a.href = got.url; a.download = got.name; document.body.append(a); a.click(); a.remove(); opener?.postMessage({ nemo: 'saved' }, got.at); say('다운로드했습니다'); go.hidden = false; setTimeout(() => window.close(), 2500); };
+  addEventListener('message', e => {
+    const d = e.data; if (e.source !== opener || !from(e.origin) || d?.nemo !== 'file' || !(d.bytes instanceof ArrayBuffer) || got) return;
+    const top = [...new Uint8Array(d.bytes, 0, Math.min(4, d.bytes.byteLength))].map(x => x.toString(16).padStart(2, '0')).join(''), name = String(d.name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 120); if (!(/\.hwpx$/i.test(name) && top === '504b0304' || /\.hwp$/i.test(name) && top === 'd0cf11e0') || d.bytes.byteLength > 6e7) return say('한글 파일이 아닙니다');   // 이름과 속이 모두 한글 파일일 때만 저장한다
+    got = { name, at: e.origin, url: URL.createObjectURL(new Blob([d.bytes], { type: 'application/octet-stream' })) }; save();
+  });
+  go.onclick = save; opener.postMessage({ nemo: 'ready' }, '*'); setTimeout(() => got || say('Nemo에서 다시 눌러 주세요'), 9000);
+})();
+</script></body></html>
