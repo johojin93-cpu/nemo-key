@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Nemo</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1f1c19"><link rel="icon" href="192.png">
+<style>
+:root{--ground:#171513;--ink:#f3eee6;color-scheme:dark}@media(prefers-color-scheme:light){:root{--ground:#f0eee6;--ink:#1b1a18;color-scheme:light}}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}body{display:grid;place-content:center;justify-items:center;gap:22px;padding-bottom:8vh;background:var(--ground);color:var(--ink);font:600 20px/1.5 'IBM Plex Sans KR','Malgun Gothic',sans-serif;text-align:center}
+img{width:112px;height:112px;border-radius:24px;box-shadow:0 12px 36px rgb(0 0 0/.28)}h1{margin:0 0 6px;font-size:34px;line-height:1.2}p{margin:0;max-width:420px;word-break:keep-all;text-wrap:balance}p:empty{display:none}
+button{min-width:260px;height:60px;padding:0 34px;border:0;border-radius:12px;background:#c4603e;color:#fff;font:inherit;font-size:21px;font-weight:700;cursor:pointer}button:hover{background:#d46c49}button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}button:disabled{opacity:.6;cursor:default}
+</style>
+<script>
+// Nemo로 바로 가는 아이콘을 만드는 페이지. 주소의 # 뒤에 그 사람 창의 번호가 온다. # 뒤는 브라우저 안에만 있고 이 서버로 오지 않는다.
+// 아이콘으로 열면 곧바로 그 창으로 보낸다. 모으거나 남기는 것은 없다
+const at = location.hash.slice(1).toLowerCase(), ok = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(at), base = new URL('.', location.href.split('#')[0]).href;
+const link = u => { const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'; let n = BigInt('0x' + u.replace(/-/g, '')), s = ''; while (n) { s = A[Number(n % 58n)] + s; n /= 58n; } return 'https://claude.ai/artifact/' + s; };
+const app = matchMedia('(display-mode: standalone)'), go = () => location.replace(link(at));
+if (ok && app.matches) go();
+else if (ok) {
+  const m = document.createElement('link'); m.rel = 'manifest';
+  m.href = URL.createObjectURL(new Blob([JSON.stringify({ id: base + at, name: 'Nemo', short_name: 'Nemo', lang: 'ko', start_url: base + '#' + at, scope: base, display: 'standalone', background_color: '#1f1c19', theme_color: '#1f1c19', icons: [192, 512].map(n => ({ src: `${base}${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) })], { type: 'application/manifest+json' }));
+  document.head.append(m); app.addEventListener('change', e => e.matches && go());   // 설치하면 이 탭이 그대로 Nemo 창이 된다
+}
+let ask = null, want = false; addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (want) make(); });
+addEventListener('appinstalled', () => { say('만들었습니다'); document.querySelector('#go').hidden = true; });
+const say = t => { document.querySelector('#say').textContent = t; };
+async function make() {
+  const b = document.querySelector('#go'); if (!ask) { want = true; b.disabled = true; return setTimeout(() => { if (!want) return; want = false; b.disabled = false; say('이미 만드셨으면 시작 메뉴에서 Nemo를 찾아 주세요. 아니면 크롬이나 엣지에서 열어 주세요'); }, 4000); }
+  const e = ask; ask = null; want = false; b.disabled = false; say(''); try { await e.prompt(); } catch (x) { say('한 번 더 눌러 주세요'); ask = e; }
+}
+</script></head>
+<body><img src="512.png" alt=""><h1>Nemo</h1><button type="button" id="go">아이콘 만들기</button><p id="say" role="status"></p>
+<script>const go1 = document.querySelector('#go'); if (ok) go1.onclick = make; else { go1.hidden = true; say('Nemo에서 「아이콘 만들기」를 눌러 주세요'); }</script>
+</body></html>
