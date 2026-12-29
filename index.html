@@ -14,7 +14,7 @@ body { display: grid; place-content: center; grid-template-columns: min(400px, c
 h1 { margin: 0 0 14px; font-size: 32px; line-height: 1; letter-spacing: -.02em; } h1 i { display: inline-block; width: 26px; height: 26px; margin-right: 12px; border: 6px solid var(--brick); vertical-align: -3px; }
 p { margin: 0; font-size: 18px; line-height: 1.6; word-break: keep-all; text-wrap: balance; } #say { font-size: 20px; font-weight: 700; } #tip { color: var(--soft); font-size: 16px; }
 #key { width: 100%; min-height: 84px; padding: 14px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: inherit; font: 700 21px/1.45 ui-monospace, Consolas, monospace; text-align: center; resize: none; }
-button { height: 60px; border: 1px solid var(--brick); border-radius: 12px; background: var(--brick); color: var(--brickink); font: 700 20px/1 inherit; font-family: inherit; cursor: pointer; } button:focus-visible, #key:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
+button { height: 60px; border: 1px solid var(--brick); border-radius: 12px; background: var(--brick); color: var(--brickink); font-family: inherit; font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; } button:focus-visible, #key:focus-visible { outline: 3px solid var(--brick); outline-offset: 2px; }
 #left { font-variant-numeric: tabular-nums; } #left b { color: var(--brick); }
 </style>
 </head>
@@ -27,7 +27,7 @@ button { height: 60px; border: 1px solid var(--brick); border-radius: 12px; back
 <p id="tip">10초쯤 걸릴 수 있습니다</p>
 <script>
 // 이 화면에는 이름도 락키도 들어 있지 않다. Nemo 창에서 온 것을 발급 창구에 묻고, 받은 락키를 보여 주기만 한다
-const DESK = '', LAST = 10 * 60, $ = s => document.querySelector(s);
+const DESK = 'https://script.google.com/macros/s/AKfycbyrGPFd8AwG8vAOhnX_OAf8P0irwNjAAzk53rP5Yz_apQdemzdwgNV3kTMQBXTF_xUG/exec', LAST = 10 * 60, $ = s => document.querySelector(s);
 const SAY = {
   none: ['Nemo 창에서 「락키 발급하기」를 눌러 주세요', ''],
   form: ['성함과 전화번호 뒤 네 자리를 다시 확인해 주세요', '이 창을 닫고 Nemo 창에서 고쳐 적어 주세요'],
